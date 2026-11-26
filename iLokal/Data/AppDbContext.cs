@@ -102,7 +102,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Cart>()
             .HasIndex(c => c.UserID)
             .IsUnique()
-            .HasFilter("[Status] = 'Active'");
+            .HasFilter("\"Status\" = 'Active'");
 
         // ---- Delete rules ----
         // Kept at the END so it also covers the relationships configured above.

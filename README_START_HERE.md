@@ -1,26 +1,15 @@
-# iLokal: A Regional Local Goods Marketplace (ASP.NET Core MVC + EF Core + SQL Server)
+# iLokal: A Regional Local Goods Marketplace (ASP.NET Core MVC + EF Core + PostgreSQL)
 
 NOTE: This code was written without being compiled (no .NET SDK was available when the 21-table update was made). Open it in Visual Studio and fix any small
 errors Visual Studio highlights before your demo. Run it once end to end before presenting.
 
-## 1. Run it (Visual Studio 2022 or later, .NET 9 SDK, SQL Server LocalDB)
+## 1. Run it (.NET 9 SDK, PostgreSQL)
 
-1. Open `iLokal.sln`.
-   - If you use .NET 10, open `iLokal/iLokal.csproj` and change `net9.0` to `net10.0`
-     and the three package versions from `9.0.0` to `10.0.0`.
-2. Check the connection string in `iLokal/appsettings.json`. It uses LocalDB and the database name `iLokalDb`.
-3. Open Tools > NuGet Package Manager > Package Manager Console (Default project: iLokal) and run:
-
-       Add-Migration InitialCreate
-       Update-Database
-
-   If you ever created `iLokalDb` before (old script or the 7-table version), run `Drop-Database` first.
-   The model now has 21 tables, so make sure there is no old `Migrations` folder before `Add-Migration`.
-4. Press Ctrl + F5. On startup the app applies migrations and loads sample data
+1. Set the `DATABASE_URL` environment variable to a PostgreSQL connection URL. On Render, use the database's Internal Database URL.
+2. Open `iLokal.sln` and run the app. On startup it applies migrations and loads sample data
    (17 regions, 6 categories, 5 users, 5 addresses, 6 sellers, 12 products, 4 discovery labels, 5 badges,
    3 challenges) the first time only.
-5. Database proof: View > SQL Server Object Explorer > (localdb)\MSSQLLocalDB > Databases > iLokalDb > Tables.
-   Right-click a table > View Data.
+3. Use your PostgreSQL client to inspect the `public` schema.
 
 The pages load Bootstrap and jQuery from a CDN, so the computer needs internet during the demo.
 
@@ -29,7 +18,7 @@ The pages load Bootstrap and jQuery from a CDN, so the computer needs internet d
 | Folder / file | What it does | Typical owner |
 |---|---|---|
 | Models/ | One C# class per table, with Data Annotations ([Required], [Range], [StringLength]) | Model Specialist |
-| Data/AppDbContext.cs | Bridge between C# and SQL Server; one DbSet per table; delete rules and unique indexes | Model Specialist |
+| Data/AppDbContext.cs | Bridge between C# and PostgreSQL; one DbSet per table; delete rules and unique indexes | Model Specialist |
 | Data/DbSeeder.cs | Sample data on first run | Model Specialist / QA |
 | Program.cs, appsettings.json | Registers the DbContext and reads the connection string | Leader |
 | Controllers/ProductsController.cs | List with filters, Create, Edit, Delete | Controller Specialist |
@@ -53,7 +42,7 @@ Example: adding a product.
 3. ASP.NET builds a `Product` object from the form fields (model binding).
 4. `Create(Product product)` (POST) checks `ModelState.IsValid`, which applies the Data Annotations on `Product`.
 5. If invalid: the dropdowns are reloaded and the same view is shown with red error messages.
-6. If valid: `_context.Add(product)` and `SaveChangesAsync()` make EF Core run an INSERT in SQL Server.
+6. If valid: `_context.Add(product)` and `SaveChangesAsync()` make EF Core run an INSERT in PostgreSQL.
 7. The controller sets `TempData["Success"]` and redirects to `Index`, which queries the products again
    and the green message appears from `_Layout.cshtml`.
 
