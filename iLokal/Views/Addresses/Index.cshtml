@@ -1,0 +1,38 @@
+@model IEnumerable<Address>
+@{
+    ViewData["Title"] = "My Addresses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">My Addresses</h1>
+    <a asp-action="Create" class="btn btn-ilokal">+ Add Address</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You have no saved addresses.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Street</th><th>City</th><th>Postal Code</th><th>Region</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.StreetAddress</td>
+                        <td>@a.City</td>
+                        <td>@a.PostalCode</td>
+                        <td>@(a.Region?.RegionName)</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@a.AddressID" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

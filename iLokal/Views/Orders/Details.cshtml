@@ -1,0 +1,58 @@
+@model Order
+@{
+    ViewData["Title"] = "Order #" + Model.OrderID;
+}
+
+<h1 class="h2 mb-1">Order #@Model.OrderID</h1>
+<p class="text-muted">
+    @Model.OrderDate.ToString("MMM d, yyyy h:mm tt") &middot; @Model.OrderStatus
+    @if (Model.Address != null)
+    {
+        <br />
+        <span>Ship to: @Model.Address.StreetAddress, @Model.Address.City @Model.Address.PostalCode (@(Model.Address.Region?.RegionName))</span>
+    }
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Product</th><th class="text-end">Unit price</th><th class="text-end">Qty</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.OrderItems)
+            {
+                <tr>
+                    <td><a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID">@(item.Product?.ProductName)</a></td>
+                    <td class="text-end">@("₱" + item.UnitPrice.ToString("N2"))</td>
+                    <td class="text-end">@item.Quantity</td>
+                    <td class="text-end">@("₱" + (item.UnitPrice * item.Quantity).ToString("N2"))</td>
+                    <td class="text-end">
+                        @if (item.Review != null)
+                        {
+                            <span class="text-warning">@(new string('★', item.Review.Rating))@(new string('☆', 5 - item.Review.Rating))</span>
+                            <small class="text-muted">Reviewed</small>
+                        }
+                        else
+                        {
+                            <a asp-controller="Reviews" asp-action="Create" asp-route-orderItemId="@item.OrderItemID" class="btn btn-sm btn-outline-secondary">Write a review</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr><th colspan="3" class="text-end">Total</th><th class="text-end">@("₱" + Model.TotalAmount.ToString("N2"))</th><th></th></tr>
+        </tfoot>
+    </table>
+</div>
+
+<h2 class="h5 mt-4">Payment</h2>
+@foreach (var p in Model.Payments)
+{
+    <p class="mb-1">@p.PaymentMethod &middot; @("₱" + p.Amount.ToString("N2")) &middot; <span class="badge bg-success">@p.PaymentStatus</span>
+        @if (p.PaidAt.HasValue) { <small class="text-muted">@p.PaidAt.Value.ToString("MMM d, yyyy h:mm tt")</small> }
+    </p>
+}
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary">Back to orders</a>
+    <a asp-controller="Passport" asp-action="Index" class="btn btn-ilokal">View my Passport</a>
+</div>

@@ -1,0 +1,33 @@
+@model IEnumerable<Order>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<h1 class="h2 mb-3">My Orders</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No orders yet. <a asp-controller="Products" asp-action="Index">Browse products</a></div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Order #</th><th>Date</th><th>Items</th><th>Payment</th><th>Status</th><th class="text-end">Total</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td>@o.OrderID</td>
+                        <td>@o.OrderDate.ToString("MMM d, yyyy")</td>
+                        <td>@o.OrderItems.Sum(i => i.Quantity)</td>
+                        <td>@(o.Payments.FirstOrDefault()?.PaymentStatus)</td>
+                        <td>@o.OrderStatus</td>
+                        <td class="text-end">@("₱" + o.TotalAmount.ToString("N2"))</td>
+                        <td class="text-end"><a asp-action="Details" asp-route-id="@o.OrderID" class="btn btn-sm btn-outline-primary">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,34 @@
+@model Seller
+@{
+    ViewData["Title"] = Model.BusinessName;
+}
+
+<h1 class="h2">@Model.BusinessName</h1>
+<p class="text-muted">@(Model.Region?.RegionName) (@(Model.Region?.Division)) &middot; @Model.VerificationStatus</p>
+<p>Owner: @(Model.User?.FullName)</p>
+<p>Contact: @Model.ContactInfo</p>
+
+<h2 class="h5 mt-4">Products by this seller</h2>
+@if (!Model.Products.Any())
+{
+    <div class="alert alert-info">This seller has no products yet.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead><tr><th>Product</th><th>Price</th><th>Stock</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model.Products)
+            {
+                <tr>
+                    <td><a asp-controller="Products" asp-action="Details" asp-route-id="@p.ProductID">@p.ProductName</a></td>
+                    <td>@("₱" + p.Price.ToString("N2"))</td>
+                    <td>@p.StockQuantity</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Edit" asp-route-id="@Model.SellerID" class="btn btn-ilokal">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back to List</a>

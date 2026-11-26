@@ -1,0 +1,47 @@
+@model IEnumerable<Seller>
+@{
+    ViewData["Title"] = "Sellers";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Sellers</h1>
+    <a asp-action="Create" class="btn btn-ilokal">+ Register Seller</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Business Name</th>
+                <th>Owner</th>
+                <th>Region</th>
+                <th>Contact Info</th>
+                <th>Status</th>
+                <th>Products</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.BusinessName</td>
+                    <td>@(item.User?.FullName)</td>
+                    <td>@(item.Region?.RegionName)</td>
+                    <td>@item.ContactInfo</td>
+                    <td>
+                        @if (item.VerificationStatus == "Verified") { <span class="badge bg-success">Verified</span> }
+                        else if (item.VerificationStatus == "Rejected") { <span class="badge bg-danger">Rejected</span> }
+                        else { <span class="badge bg-warning text-dark">Pending</span> }
+                    </td>
+                    <td>@item.Products.Count</td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@item.SellerID" class="btn btn-sm btn-outline-primary">Details</a>
+                        <a asp-action="Edit" asp-route-id="@item.SellerID" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.SellerID" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

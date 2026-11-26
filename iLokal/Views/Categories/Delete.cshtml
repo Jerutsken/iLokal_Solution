@@ -1,0 +1,19 @@
+@model Category
+@{
+    ViewData["Title"] = "Delete Category";
+}
+
+<h1 class="h2 mb-3">Delete Category</h1>
+<div class="alert alert-warning">Are you sure you want to delete this category? This cannot be undone.</div>
+
+<div class="form-card">
+    <dl class="row mb-4">
+        <dt class="col-sm-3">Category Name</dt><dd class="col-sm-9">@Model.CategoryName</dd>
+        <dt class="col-sm-3">Products</dt><dd class="col-sm-9">@Model.Products.Count</dd>
+    </dl>
+
+    <form asp-action="Delete" asp-route-id="@Model.CategoryID" method="post">
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

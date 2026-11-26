@@ -1,0 +1,48 @@
+@model Cart?
+@{
+    ViewData["Title"] = "Your Cart";
+}
+
+<h1 class="h2 mb-3">Your Cart</h1>
+
+@if (Model == null || !Model.CartItems.Any())
+{
+    <div class="alert alert-info">Your cart is empty. <a asp-controller="Products" asp-action="Index">Browse products</a></div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr><th>Product</th><th>Region</th><th class="text-end">Price</th><th class="text-end">Qty</th><th class="text-end">Subtotal</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.CartItems)
+                {
+                    <tr>
+                        <td><a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID">@(item.Product?.ProductName)</a></td>
+                        <td>@(item.Product?.Region?.RegionName)</td>
+                        <td class="text-end">@("₱" + (item.Product?.Price ?? 0).ToString("N2"))</td>
+                        <td class="text-end">@item.Quantity</td>
+                        <td class="text-end">@("₱" + (item.Quantity * (item.Product?.Price ?? 0)).ToString("N2"))</td>
+                        <td class="text-end">
+                            <form asp-action="Remove" method="post" class="d-inline">
+                                <input type="hidden" name="cartItemId" value="@item.CartItemID" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="4" class="text-end">Total</th>
+                    <th class="text-end">@("₱" + Model.CartItems.Sum(i => i.Quantity * (i.Product?.Price ?? 0)).ToString("N2"))</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-secondary">Keep shopping</a>
+    <a asp-action="Checkout" class="btn btn-ilokal">Checkout</a>
+}

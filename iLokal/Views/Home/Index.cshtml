@@ -1,0 +1,54 @@
+@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero mb-4">
+    <span class="hero-badge"><span></span>Proudly Philippine-Made</span>
+    <h1 class="display-5">Discover Authentic <em>Filipino Products</em></h1>
+    <p class="lead mb-4">iLokal connects you with regional sellers and lesser-known Filipino goods from Luzon, Visayas and Mindanao.</p>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-gold btn-lg me-2">Shop Now</a>
+    <a asp-controller="Sellers" asp-action="Sell" class="btn btn-outline-light btn-lg">Sell on iLokal</a>
+</section>
+
+<section class="row g-3 mb-5">
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number">@ViewBag.ProductCount</div>Products</div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number">@ViewBag.SellerCount</div>Sellers</div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number">@ViewBag.RegionCount</div>Regions</div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number">@ViewBag.CategoryCount</div>Categories</div></div>
+</section>
+
+<section class="row g-3 mb-5">
+    <div class="col-12 text-center mb-2">
+        <span class="eyebrow">Why iLokal</span>
+        <h2 class="section-title">The Smarter Way to <em>Buy Filipino</em></h2>
+    </div>
+    <div class="col-6 col-lg-3"><div class="feature-card"><div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div><h3 class="h6 mt-3">Secure Payments</h3><p class="small text-muted mb-0">GCash, PayMaya, PayMongo &amp; QRPh. Encrypted and protected.</p></div></div>
+    <div class="col-6 col-lg-3"><div class="feature-card"><div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div><h3 class="h6 mt-3">Nationwide Delivery</h3><p class="small text-muted mb-0">Fast shipping with J&amp;T Express and Lalamove.</p></div></div>
+    <div class="col-6 col-lg-3"><div class="feature-card"><div class="feature-icon"><i class="fa-solid fa-circle-check"></i></div><h3 class="h6 mt-3">100% Authentic</h3><p class="small text-muted mb-0">Every seller verified, direct from local producers.</p></div></div>
+    <div class="col-6 col-lg-3"><div class="feature-card"><div class="feature-icon"><i class="fa-solid fa-people-group"></i></div><h3 class="h6 mt-3">Community First</h3><p class="small text-muted mb-0">Commission reinvested into MSME growth programs.</p></div></div>
+</section>
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+        <span class="eyebrow">Featured</span>
+        <h2 class="section-title mb-0">Newly <em>listed</em></h2>
+    </div>
+    <a asp-controller="Products" asp-action="Index">See all products</a>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <partial name="_ProductCard" model="item" />
+        </div>
+    }
+</div>
+
+<section class="cta-banner mt-5">
+    <h2 class="section-title text-white">Ready to Sell Your <em>Local Products?</em></h2>
+    <p class="mb-4">Join verified regional sellers. Reach buyers nationwide in minutes.</p>
+    <a asp-controller="Sellers" asp-action="Sell" class="btn btn-gold btn-lg me-2">Start Selling Today</a>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-light btn-lg">Browse Products</a>
+</section>

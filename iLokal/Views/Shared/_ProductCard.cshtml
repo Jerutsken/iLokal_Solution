@@ -1,0 +1,48 @@
+@model Product
+
+<div class="card h-100 product-card shadow-sm">
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <img src="@Model.ImageUrl" class="card-img-top product-img" alt="@Model.ProductName" />
+    }
+    else
+    {
+        <div class="product-img placeholder-img">@Model.ProductName.Substring(0, 1)</div>
+    }
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h5 class="card-title product-name mb-1">@Model.ProductName</h5>
+            <span class="badge badge-cat">@(Model.Category?.CategoryName)</span>
+        </div>
+        <p class="price mb-1">@("₱" + Model.Price.ToString("N2"))</p>
+        <p class="text-muted small mb-2">
+            @(Model.Seller?.BusinessName) &middot; @(Model.Region?.RegionName)
+            @if (Model.Seller?.VerificationStatus == "Verified")
+            {
+                <span class="badge bg-success ms-1"><i class="fa-solid fa-circle-check me-1"></i>Verified</span>
+            }
+        </p>
+        @if (Model.ProductDiscoveryLabels.Any())
+        {
+            <p class="mb-2">
+                @foreach (var pl in Model.ProductDiscoveryLabels)
+                {
+                    <span class="badge badge-label">@(pl.Label?.LabelName)</span>
+                }
+            </p>
+        }
+        @if (Model.IsInStock)
+        {
+            <span class="badge bg-success">In stock (@Model.StockQuantity)</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Out of stock</span>
+        }
+    </div>
+    <div class="card-footer bg-white border-0 pb-3 d-flex gap-2">
+        <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID" class="btn btn-sm btn-ilokal">Details</a>
+        <a asp-controller="Products" asp-action="Edit" asp-route-id="@Model.ProductID" class="btn btn-sm btn-outline-secondary">Edit</a>
+        <a asp-controller="Products" asp-action="Delete" asp-route-id="@Model.ProductID" class="btn btn-sm btn-outline-danger">Delete</a>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+@model Seller
+@{
+    ViewData["Title"] = "Register as Seller";
+}
+
+<h1 class="h2 mb-3">Register as Seller</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <form asp-action="Create" method="post" class="form-card">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="BusinessName" class="form-label"></label>
+                <input asp-for="BusinessName" class="form-control" />
+                <span asp-validation-for="BusinessName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UserID" class="form-label"></label>
+                <select asp-for="UserID" class="form-select" asp-items="(SelectList)ViewBag.Users">
+                    <option value="">-- Select owner --</option>
+                </select>
+                <span asp-validation-for="UserID" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RegionID" class="form-label"></label>
+                <select asp-for="RegionID" class="form-select" asp-items="(SelectList)ViewBag.Regions">
+                    <option value="">-- Select region --</option>
+                </select>
+                <span asp-validation-for="RegionID" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ContactInfo" class="form-label"></label>
+                <input asp-for="ContactInfo" class="form-control" placeholder="Email or phone number" />
+                <span asp-validation-for="ContactInfo" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VerificationStatus" class="form-label"></label>
+                <select asp-for="VerificationStatus" class="form-select">
+                    <option>Pending</option>
+                    <option>Verified</option>
+                    <option>Rejected</option>
+                </select>
+                <span asp-validation-for="VerificationStatus" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-ilokal">Register</button>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </form>
+    </div>
+</div>

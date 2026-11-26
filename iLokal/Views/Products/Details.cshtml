@@ -1,0 +1,82 @@
+@model Product
+@{
+    ViewData["Title"] = Model.ProductName;
+}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.ProductName" />
+        }
+        else
+        {
+            <div class="placeholder-img rounded" style="height:320px;">@Model.ProductName.Substring(0, 1)</div>
+        }
+    </div>
+    <div class="col-md-7">
+        <h1 class="h2">@Model.ProductName</h1>
+        <p class="price fs-4 text-danger fw-bold">@("₱" + Model.Price.ToString("N2"))</p>
+        <p>@Model.Description</p>
+        <dl class="row">
+            <dt class="col-sm-4">Category</dt><dd class="col-sm-8">@(Model.Category?.CategoryName)</dd>
+            <dt class="col-sm-4">Seller</dt><dd class="col-sm-8">@(Model.Seller?.BusinessName)</dd>
+            <dt class="col-sm-4">Region</dt><dd class="col-sm-8">@(Model.Region?.RegionName) (@(Model.Region?.Division))</dd>
+            <dt class="col-sm-4">Listed</dt><dd class="col-sm-8">@Model.CreatedAt.ToString("MMM d, yyyy")</dd>
+            <dt class="col-sm-4">Views</dt><dd class="col-sm-8">@ViewBag.ViewCount</dd>
+            @if (Model.ProductDiscoveryLabels.Any())
+            {
+                <dt class="col-sm-4">Labels</dt>
+                <dd class="col-sm-8">
+                    @foreach (var pl in Model.ProductDiscoveryLabels)
+                    {
+                        <span class="badge badge-label" title="@(pl.Label?.Description)">@(pl.Label?.LabelName)</span>
+                    }
+                </dd>
+            }
+            <dt class="col-sm-4">Verification</dt><dd class="col-sm-8">@(Model.Seller?.VerificationStatus)</dd>
+            <dt class="col-sm-4">Stock</dt>
+            <dd class="col-sm-8">
+                @if (Model.IsInStock) { <span class="badge bg-success">In stock (@Model.StockQuantity)</span> }
+                else { <span class="badge bg-secondary">Out of stock</span> }
+            </dd>
+        </dl>
+        @if (Model.IsInStock)
+        {
+            <form asp-controller="Carts" asp-action="Add" method="post" class="d-flex gap-2 mb-3" style="max-width:320px;">
+                <input type="hidden" name="productId" value="@Model.ProductID" />
+                <input type="number" name="quantity" value="1" min="1" max="@Model.StockQuantity" class="form-control" />
+                <button type="submit" class="btn btn-gold text-nowrap">Add to Cart</button>
+            </form>
+        }
+        <a asp-action="Edit" asp-route-id="@Model.ProductID" class="btn btn-ilokal">Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.ProductID" class="btn btn-outline-danger">Delete</a>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+@{
+    var reviews = (List<Review>)ViewBag.Reviews;
+}
+<hr class="my-4" />
+<h2 class="h5">Reviews (@reviews.Count)</h2>
+@if (reviews.Count == 0)
+{
+    <p class="text-muted">No reviews yet. Buy this product and review it from your Orders page.</p>
+}
+else
+{
+    <p class="text-muted">Average rating: @reviews.Average(r => r.Rating).ToString("0.0") / 5</p>
+    foreach (var r in reviews)
+    {
+        <div class="border rounded p-3 mb-2 bg-white">
+            <strong>@(r.User?.FullName)</strong>
+            <span class="text-warning">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</span>
+            <small class="text-muted ms-2">@r.CreatedAt.ToString("MMM d, yyyy")</small>
+            @if (!string.IsNullOrWhiteSpace(r.Comment))
+            {
+                <p class="mb-0 mt-1">@r.Comment</p>
+            }
+        </div>
+    }
+}

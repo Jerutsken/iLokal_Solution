@@ -1,0 +1,79 @@
+@model PassportViewModel
+@{
+    ViewData["Title"] = "My Passport";
+    int stamps = Model.Passport?.TotalStamps ?? 0;
+}
+
+<h1 class="h2 mb-1">Local Product Passport</h1>
+<p class="text-muted">@Model.User.FullName &middot; @stamps of @Model.TotalRegions region stamps collected. Buy a product from a new region to earn a stamp.</p>
+
+<h2 class="h5 mt-4">Stamps</h2>
+@if (!Model.Stamps.Any())
+{
+    <div class="alert alert-info">No stamps yet. Your first purchase from a region earns a stamp.</div>
+}
+else
+{
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        @foreach (var s in Model.Stamps)
+        {
+            <div class="col">
+                <div class="stamp-card">
+                    <div class="fw-bold">@(s.Region?.RegionName)</div>
+                    <div class="small text-muted">@(s.Product?.ProductName)</div>
+                    <div class="small">@s.DateCollected.ToString("MMM d, yyyy")</div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<h2 class="h5 mt-4">Badges</h2>
+<div class="row row-cols-2 row-cols-md-4 g-3">
+    @foreach (var b in Model.AllBadges)
+    {
+        bool earned = Model.EarnedBadgeIds.Contains(b.BadgeID);
+        <div class="col">
+            <div class="badge-tile @(earned ? "" : "locked")">
+                <div class="fw-bold">@(earned ? "🏅" : "🔒") @b.BadgeName</div>
+                <div class="small text-muted">@b.Description</div>
+                <div class="small">Needs @b.RequiredStamps stamp(s)</div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h5 mt-4">Challenges</h2>
+<div class="row g-3">
+    @foreach (var c in Model.Challenges)
+    {
+        Model.Joined.TryGetValue(c.ChallengeID, out var uc);
+        <div class="col-md-6">
+            <div class="badge-tile">
+                <div class="d-flex justify-content-between">
+                    <strong>@c.Title</strong>
+                    @if (uc == null) { <span class="badge bg-secondary">Not joined</span> }
+                    else if (uc.Status == "Completed") { <span class="badge bg-success">Completed</span> }
+                    else { <span class="badge bg-warning text-dark">In progress</span> }
+                </div>
+                <p class="small text-muted mb-1">@c.Description</p>
+                <p class="small mb-2">
+                    @if (c.Region != null) { <span class="badge bg-light text-dark border">@c.Region.RegionName</span> }
+                    @if (c.Category != null) { <span class="badge bg-light text-dark border">@c.Category.CategoryName</span> }
+                    @if (c.Badge != null) { <span>Reward: @c.Badge.BadgeName</span> }
+                </p>
+                @if (uc == null)
+                {
+                    <form asp-action="Join" method="post">
+                        <input type="hidden" name="challengeId" value="@c.ChallengeID" />
+                        <button type="submit" class="btn btn-sm btn-ilokal">Join challenge</button>
+                    </form>
+                }
+                else if (uc.Status == "Completed" && uc.CompletedAt.HasValue)
+                {
+                    <small class="text-muted">Completed @uc.CompletedAt.Value.ToString("MMM d, yyyy")</small>
+                }
+            </div>
+        </div>
+    }
+</div>

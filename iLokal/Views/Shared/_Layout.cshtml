@@ -1,0 +1,121 @@
+@inject iLokal.Data.AppDbContext Db
+@{
+    var allUsers = Db.Users.OrderBy(u => u.FullName).ToList();
+    int? currentUserId = int.TryParse(Context.Request.Cookies[iLokal.Services.CurrentUser.CookieName], out var cid) ? (int?)cid : null;
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(bool isActive) => isActive ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - iLokal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-ilokal sticky-top mb-4">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"><i class="fa-solid fa-bag-shopping"></i></span>
+                <span class="brand-text"><span class="brand-i">i</span>Lokal<small>Philippine Marketplace</small></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto gap-lg-1">
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Home")" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Products")" asp-controller="Products" asp-action="Index">Products</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Sellers" && act == "Sell")" asp-controller="Sellers" asp-action="Sell">Sell</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Sellers" && act != "Sell")" asp-controller="Sellers" asp-action="Index">Sellers</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Regions")" asp-controller="Regions" asp-action="Index">Regions</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Categories")" asp-controller="Categories" asp-action="Index">Categories</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Users")" asp-controller="Users" asp-action="Index">Users</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Passport")" asp-controller="Passport" asp-action="Index">Passport</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Carts")" asp-controller="Carts" asp-action="Index"><i class="fa-solid fa-cart-shopping me-1"></i>Cart</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Orders")" asp-controller="Orders" asp-action="Index">Orders</a></li>
+                    <li class="nav-item"><a class="nav-link @Active(ctrl == "Addresses")" asp-controller="Addresses" asp-action="Index">Addresses</a></li>
+                </ul>
+                <form asp-controller="Account" asp-action="Switch" method="post" class="d-flex align-items-center gap-2 user-switch">
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <label for="userId" class="small mb-0">Shopping as</label>
+                    <select id="userId" name="userId" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="" selected="@(currentUserId == null)">Guest</option>
+                        @foreach (var u in allUsers)
+                        {
+                            <option value="@u.UserID" selected="@(currentUserId == u.UserID)">@u.FullName</option>
+                        }
+                    </select>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container pb-5">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="footer-brand mb-2"><span class="brand-i">i</span>Lokal</div>
+                    <p class="mb-0">Connecting regional MSMEs to buyers nationwide. Supporting local, empowering communities.</p>
+                </div>
+                <div class="col-6 col-lg-2 offset-lg-1">
+                    <h6>Shop</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-controller="Products" asp-action="Index">All Products</a></li>
+                        <li><a asp-controller="Categories" asp-action="Index">Categories</a></li>
+                        <li><a asp-controller="Regions" asp-action="Index">Regions</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Sellers</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-controller="Sellers" asp-action="Sell">Start Selling</a></li>
+                        <li><a asp-controller="Sellers" asp-action="Index">All Sellers</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Account</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-controller="Carts" asp-action="Index">Cart</a></li>
+                        <li><a asp-controller="Orders" asp-action="Index">Orders</a></li>
+                        <li><a asp-controller="Passport" asp-action="Index">Passport</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="footer-rule" />
+            <div class="small text-center">&copy; 2026 iLokal: A Regional Local Goods Marketplace</div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,38 @@
+@model IEnumerable<Region>
+@{
+    ViewData["Title"] = "Regions";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Regions</h1>
+    <a asp-action="Create" class="btn btn-ilokal">+ Add Region</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Region Name</th>
+                <th>Division</th>
+                <th>Description</th>
+                <th>Sellers</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.RegionName</td>
+                    <td>@item.Division</td>
+                    <td>@item.Description</td>
+                    <td>@item.Sellers.Count</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@item.RegionID" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.RegionID" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
